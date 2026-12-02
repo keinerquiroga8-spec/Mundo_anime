@@ -4,18 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mundo Anime - Inicio</title>
+  <!-- Aquí conecto esta página con los estilos generales del sitio. -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-
   <header class="container py-4 d-flex align-items-center justify-content-between gap-2">
     <img src="assets/img/cuervo.png" alt="Cuervo" class="header-logo">
     <h1 class="titulo-anime display-5 display-md-4 m-0 text-center">MUNDO ANIME</h1>
     <div class="header-spacer"></div>
   </header>
-
   <main class="container my-3 my-md-4">
     <div class="card-crema hero-card p-4 p-md-5">
       <div class="row align-items-center">
@@ -46,11 +45,9 @@
       </div>
     </div>
   </main>
-
   <footer class="container text-center py-3 footer-anime">
     Mundo Anime &bull; Comunidades de Fans
   </footer>
-
   <script src="assets/fondo.js" defer></script>
 </body>
 </html>

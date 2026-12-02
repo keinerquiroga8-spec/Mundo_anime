@@ -1,9 +1,9 @@
+-- Aquí preparo la base de datos principal del proyecto.
 CREATE DATABASE IF NOT EXISTS mundo_anime
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
-
 USE mundo_anime;
-
+-- Aquí creo la tabla principal donde guardo a los usuarios.
 CREATE TABLE IF NOT EXISTS usuarios (
   id INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   rol VARCHAR(30) NOT NULL DEFAULT 'Miembro',
   estado VARCHAR(30) NOT NULL DEFAULT 'Activo'
 );
-
+-- Aquí creo la tabla principal donde guardo los grupos publicados.
 CREATE TABLE IF NOT EXISTS grupos (
   id INT AUTO_INCREMENT PRIMARY KEY,
   anime VARCHAR(100) NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS grupos (
   autor VARCHAR(100) NOT NULL,
   miembros INT NOT NULL DEFAULT 1
 );
-
+-- Aquí creo la tabla principal donde guardo los reportes.
 CREATE TABLE IF NOT EXISTS reportes (
   id INT AUTO_INCREMENT PRIMARY KEY,
   usuario VARCHAR(60) NOT NULL,
@@ -32,4 +32,3 @@ CREATE TABLE IF NOT EXISTS reportes (
   motivo TEXT NOT NULL,
   estado VARCHAR(30) NOT NULL DEFAULT 'Pendiente'
 );
-

@@ -1,17 +1,15 @@
-<?php
+<?php 
+// Aquí preparo los filtros principales antes de mostrar los grupos.
 $comunidadSeleccionada = isset($_GET['comunidad']) ? trim((string) $_GET['comunidad']) : '';
 $busqueda = isset($_GET['buscar']) ? trim((string) $_GET['buscar']) : '';
-
 $todosLosGrupos = $modelo->obtenerGrupos();
 $gruposFiltrados = $modelo->obtenerGrupos($comunidadSeleccionada, $busqueda);
-
-$comunidadesDisponibles = [];
+$comunidadesDisponibles = []; 
 foreach ($todosLosGrupos as $g) {
     if (!in_array($g['anime'], $comunidadesDisponibles, true)) {
         $comunidadesDisponibles[] = $g['anime'];
     }
 }
-
 $usuarioActual = $_SESSION['usuario_actual'] ?? null;
 ?>
 <!DOCTYPE html>
@@ -20,12 +18,12 @@ $usuarioActual = $_SESSION['usuario_actual'] ?? null;
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Grupos y Comunidades - Mundo Anime</title>
+  <!-- Aquí conecto esta página con los estilos generales y los símbolos. -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-
   <header class="container py-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex align-items-center gap-3">
       <a href="index.php?vista=inicio" class="text-decoration-none">
@@ -42,7 +40,6 @@ $usuarioActual = $_SESSION['usuario_actual'] ?? null;
         <?php endif; ?>
       </div>
     </div>
-
     <div class="d-flex flex-wrap align-items-center gap-2">
       <a href="index.php?vista=publicar" class="btn btn-anime-dark rounded-pill px-4 py-2">
         <i class="bi bi-plus-circle"></i> Publicar grupo
@@ -58,14 +55,12 @@ $usuarioActual = $_SESSION['usuario_actual'] ?? null;
       <?php endif; ?>
     </div>
   </header>
-
   <main class="container pb-5">
     <?php if (!empty($flash)): ?>
       <div class="alert alert-<?= htmlspecialchars($flash['tipo'], ENT_QUOTES, 'UTF-8') ?> rounded-4 shadow-sm" role="alert">
         <?= htmlspecialchars($flash['texto'], ENT_QUOTES, 'UTF-8') ?>
       </div>
     <?php endif; ?>
-
     <section class="card-crema p-4 mb-4">
       <div class="row g-3 align-items-center">
         <div class="col-lg-6">
@@ -86,7 +81,6 @@ $usuarioActual = $_SESSION['usuario_actual'] ?? null;
           </form>
         </div>
       </div>
-
       <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
         <a href="index.php?vista=cliente" class="btn btn-sm rounded-pill <?= $comunidadSeleccionada === '' ? 'btn-anime-dark' : 'btn-anime-outline' ?>">
           Todas (<?= count($todosLosGrupos) ?>)
@@ -99,7 +93,6 @@ $usuarioActual = $_SESSION['usuario_actual'] ?? null;
         <?php endforeach; ?>
       </div>
     </section>
-
     <?php if (empty($gruposFiltrados)): ?>
       <div class="card-crema p-5 text-center">
         <i class="bi bi-compass display-4 text-muted mb-3 d-block"></i>
@@ -127,7 +120,6 @@ $usuarioActual = $_SESSION['usuario_actual'] ?? null;
                 <h5 class="fw-bold mb-2"><?= htmlspecialchars($grupo['nombre_grupo'], ENT_QUOTES, 'UTF-8') ?></h5>
                 <p class="text-muted small mb-3"><?= htmlspecialchars($grupo['descripcion'], ENT_QUOTES, 'UTF-8') ?></p>
               </div>
-
               <div class="pt-3 border-top d-flex align-items-center justify-content-between gap-2">
                 <small class="text-muted">Por <?= htmlspecialchars($grupo['autor'], ENT_QUOTES, 'UTF-8') ?></small>
                 <a href="<?= htmlspecialchars($grupo['enlace'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-anime-dark btn-sm rounded-pill">
@@ -140,11 +132,9 @@ $usuarioActual = $_SESSION['usuario_actual'] ?? null;
       </div>
     <?php endif; ?>
   </main>
-
   <footer class="container text-center py-3 footer-anime">
     Mundo Anime &bull; Comunidades de Fans
   </footer>
-
   <script src="assets/fondo.js" defer></script>
 </body>
 </html>

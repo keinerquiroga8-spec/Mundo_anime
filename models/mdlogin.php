@@ -1,34 +1,25 @@
-<?php
-
+<?php 
 class MdLogin
 {
     private ?PDO $db;
-
     public function __construct()
     {
+        // Aquí inicio la conexión con los datos de la página.
         $this->db = Conexion::conectar();
         if ($this->db === null) {
             $this->inicializarDatosSesion();
         }
     }
-
-    /**
-     * Indica si el modelo está conectado a MySQL.
-     */
     public function estaConectado(): bool
     {
         return $this->db !== null;
     }
-
-    /**
-     * Inicializa datos de demostración en sesión cuando no hay base de datos conectada.
-     */
     private function inicializarDatosSesion(): void
     {
+        // Aquí preparo los datos de ejemplo que usa el programa sin base de datos.
         if (!isset($_SESSION['usuarios'])) {
             $hashDemo = password_hash('12345678', PASSWORD_DEFAULT);
             $hashAdmin = password_hash('admin1234', PASSWORD_DEFAULT);
-
             $_SESSION['usuarios'] = [
                 [
                     'id' => 1,
@@ -82,7 +73,6 @@ class MdLogin
                 ],
             ];
         }
-
         if (!isset($_SESSION['grupos'])) {
             $_SESSION['grupos'] = [
                 [
@@ -123,7 +113,6 @@ class MdLogin
                 ],
             ];
         }
-
         if (!isset($_SESSION['reportes'])) {
             $_SESSION['reportes'] = [
                 [
@@ -143,14 +132,10 @@ class MdLogin
             ];
         }
     }
-
-    /**
-     * Autentica un usuario por correo y contraseña.
-     */
     public function autenticar(string $correo, string $password): ?array
     {
+        // Aquí hago la revisión principal del correo y la contraseña.
         $correoNormalizado = mb_strtolower(trim($correo));
-
         if ($this->db !== null) {
             $stmt = $this->db->prepare(
                 'SELECT id, nombre, usuario, correo, password, comunidad, rol, estado FROM usuarios WHERE LOWER(correo) = :correo LIMIT 1'
@@ -163,7 +148,6 @@ class MdLogin
             }
             return null;
         }
-
         foreach ($_SESSION['usuarios'] as $usuario) {
             if (mb_strtolower($usuario['correo']) === $correoNormalizado && password_verify($password, $usuario['password'])) {
                 $resultado = $usuario;
@@ -171,31 +155,24 @@ class MdLogin
                 return $resultado;
             }
         }
-
         return null;
     }
-
-    /**
-     * Registra un nuevo usuario. Retorna ['ok' => bool, 'mensaje' => string, 'usuario' => ?array].
-     */
     public function registrar(string $nombre, string $correo, string $password): array
     {
+        // Aquí hago el cambio principal para crear y guardar un usuario.
         $nombreLimpio = trim($nombre);
         $correoNormalizado = mb_strtolower(trim($correo));
         $handle = '@' . preg_replace('/[^a-z0-9_]/', '', mb_strtolower(str_replace(' ', '_', $nombreLimpio)));
         if ($handle === '@') {
             $handle = '@ninja' . random_int(100, 999);
         }
-
         $hash = password_hash($password, PASSWORD_DEFAULT);
-
         if ($this->db !== null) {
             $check = $this->db->prepare('SELECT id FROM usuarios WHERE LOWER(correo) = :correo LIMIT 1');
             $check->execute([':correo' => $correoNormalizado]);
             if ($check->fetch()) {
                 return ['ok' => false, 'mensaje' => 'Ese correo electrónico ya está registrado.', 'usuario' => null];
             }
-
             $stmt = $this->db->prepare(
                 'INSERT INTO usuarios (nombre, usuario, correo, password, comunidad, rol, estado) VALUES (:nombre, :usuario, :correo, :password, :comunidad, :rol, :estado)'
             );
@@ -208,7 +185,6 @@ class MdLogin
                 ':rol' => 'Miembro',
                 ':estado' => 'Activo',
             ]);
-
             $nuevoId = (int) $this->db->lastInsertId();
             return [
                 'ok' => true,
@@ -224,13 +200,11 @@ class MdLogin
                 ],
             ];
         }
-
         foreach ($_SESSION['usuarios'] as $existente) {
             if (mb_strtolower($existente['correo']) === $correoNormalizado) {
                 return ['ok' => false, 'mensaje' => 'Ese correo electrónico ya está registrado.', 'usuario' => null];
             }
         }
-
         $nuevoId = empty($_SESSION['usuarios']) ? 1 : (max(array_column($_SESSION['usuarios'], 'id')) + 1);
         $nuevoUsuario = [
             'id' => $nuevoId,
@@ -243,22 +217,16 @@ class MdLogin
             'estado' => 'Activo',
         ];
         $_SESSION['usuarios'][] = $nuevoUsuario;
-
         $usuarioSeguro = $nuevoUsuario;
         unset($usuarioSeguro['password']);
-
         return ['ok' => true, 'mensaje' => 'Cuenta creada correctamente.', 'usuario' => $usuarioSeguro];
     }
-
-    /**
-     * Lista los grupos publicados filtrados opcionalmente por anime/comunidad y término de búsqueda.
-     */
     public function obtenerGrupos(string $comunidad = '', string $busqueda = ''): array
     {
+        // Aquí preparo la lista de grupos aplicando los filtros importantes.
         if ($this->db !== null) {
             $sql = 'SELECT id, anime, nombre_grupo, enlace, descripcion, autor, miembros FROM grupos WHERE 1=1';
             $params = [];
-
             if (trim($comunidad) !== '') {
                 $sql .= ' AND LOWER(anime) = :comunidad';
                 $params[':comunidad'] = mb_strtolower(trim($comunidad));
@@ -270,17 +238,14 @@ class MdLogin
                 $params[':q2'] = $termino;
                 $params[':q3'] = $termino;
             }
-
             $sql .= ' ORDER BY id DESC';
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
             return $stmt->fetchAll();
         }
-
         $grupos = $_SESSION['grupos'] ?? [];
         $comunidadFiltro = mb_strtolower(trim($comunidad));
         $textoFiltro = mb_strtolower(trim($busqueda));
-
         return array_values(array_filter($grupos, static function (array $grupo) use ($comunidadFiltro, $textoFiltro): bool {
             if ($comunidadFiltro !== '' && mb_strtolower($grupo['anime']) !== $comunidadFiltro) {
                 return false;
@@ -292,17 +257,13 @@ class MdLogin
             return true;
         }));
     }
-
-    /**
-     * Agrega un nuevo grupo de WhatsApp.
-     */
     public function agregarGrupo(string $anime, string $nombreGrupo, string $enlace, string $descripcion, string $autor): void
     {
+        // Aquí hago el cambio principal para guardar un grupo nuevo.
         $animeLimpio = trim($anime);
         $nombreLimpio = trim($nombreGrupo);
         $enlaceLimpio = trim($enlace);
         $descripcionLimpia = trim($descripcion);
-
         if ($this->db !== null) {
             $stmt = $this->db->prepare(
                 'INSERT INTO grupos (anime, nombre_grupo, enlace, descripcion, autor, miembros) VALUES (:anime, :nombre_grupo, :enlace, :descripcion, :autor, 1)'
@@ -316,7 +277,6 @@ class MdLogin
             ]);
             return;
         }
-
         $nuevoId = empty($_SESSION['grupos']) ? 1 : (max(array_column($_SESSION['grupos'], 'id')) + 1);
         array_unshift($_SESSION['grupos'], [
             'id' => $nuevoId,
@@ -328,14 +288,9 @@ class MdLogin
             'miembros' => 1,
         ]);
     }
-
-    /**
-     * Retorna usuarios filtrados opcionalmente por comunidad.
-     */
     public function obtenerUsuarios(string $comunidad = ''): array
     {
         $comunidadFiltro = mb_strtolower(trim($comunidad));
-
         if ($this->db !== null) {
             $sql = "SELECT id, nombre, usuario, correo, comunidad, rol, estado FROM usuarios WHERE rol <> 'Administrador'";
             $params = [];
@@ -348,7 +303,6 @@ class MdLogin
             $stmt->execute($params);
             return $stmt->fetchAll();
         }
-
         $usuarios = $_SESSION['usuarios'] ?? [];
         $resultado = [];
         foreach ($usuarios as $usuario) {
@@ -363,22 +317,17 @@ class MdLogin
         }
         return $resultado;
     }
-
-    /**
-     * Cambia el estado de un usuario ('Activo' o 'Silenciado').
-     */
     public function cambiarEstadoUsuario(int $id, string $nuevoEstado): void
     {
+        // Aquí hago el cambio principal del estado de un usuario.
         if (!in_array($nuevoEstado, ['Activo', 'Silenciado'], true)) {
             return;
         }
-
         if ($this->db !== null) {
             $stmt = $this->db->prepare('UPDATE usuarios SET estado = :estado WHERE id = :id');
             $stmt->execute([':estado' => $nuevoEstado, ':id' => $id]);
             return;
         }
-
         foreach ($_SESSION['usuarios'] as &$usuario) {
             if ((int) $usuario['id'] === $id) {
                 $usuario['estado'] = $nuevoEstado;
@@ -387,48 +336,35 @@ class MdLogin
         }
         unset($usuario);
     }
-
-    /**
-     * Elimina un usuario por su ID.
-     */
     public function eliminarUsuario(int $id): void
     {
+        // Aquí hago el cambio principal para quitar un usuario.
         if ($this->db !== null) {
             $stmt = $this->db->prepare("DELETE FROM usuarios WHERE id = :id AND rol <> 'Administrador'");
             $stmt->execute([':id' => $id]);
             return;
         }
-
         $_SESSION['usuarios'] = array_values(array_filter(
             $_SESSION['usuarios'],
             static fn(array $usuario): bool => (int) $usuario['id'] !== $id
         ));
     }
-
-    /**
-     * Retorna la lista de reportes.
-     */
     public function obtenerReportes(): array
     {
         if ($this->db !== null) {
             $stmt = $this->db->query('SELECT id, usuario, comunidad, motivo, estado FROM reportes ORDER BY id DESC');
             return $stmt->fetchAll();
         }
-
         return $_SESSION['reportes'] ?? [];
     }
-
-    /**
-     * Marca un reporte como atendido.
-     */
     public function resolverReporte(int $id): void
     {
+        // Aquí hago el cambio principal para marcar un reporte como resuelto.
         if ($this->db !== null) {
             $stmt = $this->db->prepare("UPDATE reportes SET estado = 'Resuelto' WHERE id = :id");
             $stmt->execute([':id' => $id]);
             return;
         }
-
         foreach ($_SESSION['reportes'] as &$reporte) {
             if ((int) $reporte['id'] === $id) {
                 $reporte['estado'] = 'Resuelto';

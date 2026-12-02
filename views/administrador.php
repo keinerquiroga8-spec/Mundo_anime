@@ -1,16 +1,14 @@
 <?php
+// Aquí preparo los filtros principales y las listas del panel.
 $filtro = isset($_GET['filtro']) ? trim((string) $_GET['filtro']) : 'usuarios';
 $comunidadesSidebar = ['Clan Uchiha', 'Dragon Ball', 'One Piece', 'Pokémon'];
-
 $todosUsuarios = $modelo->obtenerUsuarios();
 $usuariosMostrados = in_array($filtro, $comunidadesSidebar, true)
     ? $modelo->obtenerUsuarios($filtro)
     : $todosUsuarios;
-
 $gruposTotales = $modelo->obtenerGrupos();
 $reportes = $modelo->obtenerReportes();
 $reportesPendientes = array_filter($reportes, static fn(array $r): bool => $r['estado'] === 'Pendiente');
-
 $obtenerIniciales = static function (string $nombre): string {
     $partes = preg_split('/\s+/', trim($nombre)) ?: [];
     $iniciales = '';
@@ -26,12 +24,12 @@ $obtenerIniciales = static function (string $nombre): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Administración - Mundo Anime</title>
+  <!-- Aquí conecto el panel con los estilos y símbolos compartidos. -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-
   <div class="container-fluid flex-grow-1">
     <div class="row">
       <aside class="col-md-3 col-lg-2 sidebar-admin p-4 d-flex flex-column justify-content-between">
@@ -40,7 +38,6 @@ $obtenerIniciales = static function (string $nombre): string {
             <h4 class="titulo-anime mb-0">MUNDO ANIME</h4>
           </a>
           <small class="text-muted text-uppercase d-block mb-4">Administración</small>
-
           <ul class="nav flex-column gap-2">
             <li class="nav-item">
               <a href="index.php?vista=admin&filtro=usuarios" class="btn w-100 text-start justify-content-start rounded-3 <?= $filtro === 'usuarios' ? 'btn-anime-dark' : 'btn-anime-outline' ?>">
@@ -63,7 +60,6 @@ $obtenerIniciales = static function (string $nombre): string {
             </li>
           </ul>
         </div>
-
         <div class="border-top pt-3 mt-4">
           <small class="d-block mb-2">
             <?php if ($modelo->estaConectado()): ?>
@@ -82,18 +78,15 @@ $obtenerIniciales = static function (string $nombre): string {
           </a>
         </div>
       </aside>
-
       <main class="col-md-9 col-lg-10 p-4 p-md-5">
         <small class="text-uppercase text-muted fw-bold">Mundo Anime / Administración</small>
         <h2 class="fw-bold mb-1">Panel de Administración</h2>
         <p class="text-muted mb-4">Gestiona tu comunidad, cuida su universo.</p>
-
         <?php if (!empty($flash)): ?>
           <div class="alert alert-<?= htmlspecialchars($flash['tipo'], ENT_QUOTES, 'UTF-8') ?> py-2 small rounded-3" role="alert">
             <?= htmlspecialchars($flash['texto'], ENT_QUOTES, 'UTF-8') ?>
           </div>
         <?php endif; ?>
-
         <div class="row g-3 mb-4">
           <div class="col-md-4">
             <div class="card-crema kpi-card p-4 d-flex justify-content-between align-items-start">
@@ -128,7 +121,6 @@ $obtenerIniciales = static function (string $nombre): string {
             </div>
           </div>
         </div>
-
         <?php if ($filtro === 'reportes'): ?>
           <div class="card-crema p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -138,7 +130,6 @@ $obtenerIniciales = static function (string $nombre): string {
               </div>
               <small class="text-muted"><?= count($reportes) ?> reportes</small>
             </div>
-
             <div class="table-responsive">
               <table class="table align-middle">
                 <thead>
@@ -196,7 +187,6 @@ $obtenerIniciales = static function (string $nombre): string {
               </div>
               <small class="text-muted"><?= count($usuariosMostrados) ?> miembros</small>
             </div>
-
             <div class="table-responsive">
               <table class="table align-middle">
                 <thead>
@@ -245,7 +235,6 @@ $obtenerIniciales = static function (string $nombre): string {
                                 <?= $miembro['estado'] === 'Activo' ? 'Silenciar' : 'Reactivar' ?>
                               </button>
                             </form>
-
                             <form action="index.php?vista=admin" method="POST" class="d-inline">
                               <input type="hidden" name="accion" value="admin_accion">
                               <input type="hidden" name="tipo" value="eliminar">
@@ -266,7 +255,6 @@ $obtenerIniciales = static function (string $nombre): string {
       </main>
     </div>
   </div>
-
   <script src="assets/fondo.js" defer></script>
 </body>
 </html>

@@ -1,13 +1,11 @@
-<?php
-
+<?php 
 class Conexion
 {
     private static string $host = 'localhost';
     private static string $dbname = 'mundo_anime';
     private static string $usuario = 'root';
     private static string $password = '';
-
-    
+    // Aquí hago la conexión principal con la base de datos.
     public static function conectar(): ?PDO
     {
         try {
