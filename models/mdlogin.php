@@ -124,6 +124,35 @@ class MdLogin
             ];
         }
 
+        if (!isset($_SESSION['comics'])) {
+            $_SESSION['comics'] = [
+                [
+                    'id' => 1,
+                    'titulo' => 'Ecos del Shinobi',
+                    'genero' => 'Aventura y acción',
+                    'descripcion' => 'Una joven aprendiz protege su aldea mientras descubre el secreto de un antiguo clan.',
+                ],
+                [
+                    'id' => 2,
+                    'titulo' => 'La última esfera celeste',
+                    'genero' => 'Ciencia ficción y aventura',
+                    'descripcion' => 'Dos hermanos recorren planetas desconocidos para reunir fragmentos de una antigua fuente de energía.',
+                ],
+                [
+                    'id' => 3,
+                    'titulo' => 'Navegantes del Alba',
+                    'genero' => 'Fantasía y aventura',
+                    'descripcion' => 'Una tripulación novata busca una isla legendaria y descubre que su mayor tesoro es la confianza entre amigos.',
+                ],
+                [
+                    'id' => 4,
+                    'titulo' => 'El vínculo de las criaturas',
+                    'genero' => 'Fantasía y amistad',
+                    'descripcion' => 'Una joven entrenadora y su criatura compañera aprenden a trabajar en equipo durante un torneo regional.',
+                ],
+            ];
+        }
+
         if (!isset($_SESSION['reportes'])) {
             $_SESSION['reportes'] = [
                 [
